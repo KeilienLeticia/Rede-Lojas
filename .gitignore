@@ -1,0 +1,8 @@
+# Power BI - arquivos locais e cache (não versionar)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Backups e arquivos de trabalho
+backup_definition_*/
+drive-download-*/
+*.pbix.bak
