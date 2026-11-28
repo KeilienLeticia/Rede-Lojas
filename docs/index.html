@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Comercial · Rede de Lojas | Power BI · Keilien Leticia</title>
+<meta name="description" content="Dashboard de vendas em Power BI para uma rede de 12 lojas: faturamento, meta, comparação com o ano anterior e desempenho por região. Modelo estrela, DAX e visuais em HTML/SVG.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Painel Comercial · Rede de Lojas (Power BI)">
+<meta property="og:description" content="Faturamento +12,6% em 2025, mas 96,9% da meta. Modelo estrela, DAX, visuais em HTML/SVG e layout para celular.">
+<meta property="og:image" content="https://keilienleticia.github.io/Rede-Lojas/img/painel-desktop.jpg">
+<meta property="og:url" content="https://keilienleticia.github.io/Rede-Lojas/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{
+    --bg:#f6f2ea; --card:#ffffff; --ink:#0f3d47; --muted:#5f7178; --line:#e6e0d4;
+    --teal:#0f766e; --teal2:#2dd4bf; --peach:#c2410c; --sage:#4d7c5a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  a{color:var(--teal)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  header{padding:56px 0 28px}
+  .tag{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);background:#e3f4f1;border-radius:99px;padding:4px 12px;font-weight:600}
+  h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:14px 0 12px;letter-spacing:-.01em}
+  h1 span{color:var(--teal)}
+  .lead{font-size:18px;color:var(--muted);max-width:760px;margin:0}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;text-decoration:none;font-size:15px}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.ghost{border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .shot{margin:8px 0 12px;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(15,61,71,.35);border:1px solid var(--line);background:#fff}
+  .shot img{display:block;width:100%;height:auto}
+  section{padding:44px 0 8px}
+  h2{font-size:24px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 22px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;border-left:4px solid var(--teal)}
+  .kpi:nth-child(2){border-left-color:var(--sage)}
+  .kpi:nth-child(3){border-left-color:var(--peach)}
+  .kpi:nth-child(4){border-left-color:#155e75}
+  .kpi small{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi b{display:block;font-size:28px;margin:4px 0 2px}
+  .up{color:#15803d;font-weight:600;font-size:14px}
+  .down{color:var(--peach);font-weight:600;font-size:14px}
+  .insights{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .ins{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .ins h3{margin:0 0 6px;font-size:17px}
+  .ins p{margin:0;color:var(--muted)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .mobile{display:grid;grid-template-columns:1fr;gap:12px}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+  .list div{padding:12px 0;border-bottom:1px solid var(--line)}
+  .list div:last-child{border-bottom:0}
+  .list b{display:block}
+  .list span{color:var(--muted);font-size:15px}
+  pre{background:#0f3d47;color:#e6fffb;border-radius:14px;padding:18px 20px;overflow:auto;font-size:14px;line-height:1.6;margin:0}
+  pre .c{color:#7fc9bd}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px}
+  footer{padding:48px 0 56px;color:var(--muted);font-size:14px}
+  @media (max-width:860px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .insights,.two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <span class="tag">Projeto de portfólio · Power BI</span>
+  <h1>Painel Comercial de uma <span>rede de lojas</span></h1>
+  <p class="lead">Dashboard de vendas para 12 lojas de eletrônicos em 11 estados (2024–2025). Ele mostra quanto a rede vende, se está batendo a meta e onde está o problema, por região e por loja.</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/KeilienLeticia/Rede-Lojas">Ver código no GitHub</a>
+    <a class="btn ghost" href="#modelo">Modelo e DAX</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <figure class="shot"><img src="img/painel-desktop.jpg" alt="Painel Comercial com cartões de faturamento, lucro, vendas e ticket médio, mapa de % da meta por UF, ranking de lojas e anel de atingimento da meta" width="1414" height="794"></figure>
+</div>
+
+<section class="wrap">
+  <h2>2025 em números</h2>
+  <p class="sub">Comparação com 2024, calculada com inteligência de tempo no DAX.</p>
+  <div class="kpis">
+    <div class="kpi"><small>Faturamento</small><b>R$ 13,6 mi</b><span class="up">▲ +12,6%</span></div>
+    <div class="kpi"><small>Lucro</small><b>R$ 3,3 mi</b><span class="up">▲ +14,1%</span></div>
+    <div class="kpi"><small>Vendas</small><b>14.099</b><span class="up">▲ +12,9%</span></div>
+    <div class="kpi"><small>% da meta</small><b>96,9%</b><span class="down">▼ 99,0% em 2024</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>O que o painel revela</h2>
+  <p class="sub">Os achados que um gestor comercial levaria para a próxima reunião.</p>
+  <div class="insights">
+    <div class="ins"><h3>Cresceu, mas a meta cresceu mais</h3><p>Faturamento subiu dois dígitos, mas a rede ficou R$ 436,7 mil abaixo da meta em 2025, cerca de 12 dias de venda.</p></div>
+    <div class="ins"><h3>O crescimento veio do volume</h3><p>O ticket médio ficou estável (−0,2%). Quem puxou foi a quantidade de vendas (+12,9%).</p></div>
+    <div class="ins"><h3>Metade da rede abaixo da meta</h3><p>6 de 12 lojas bateram a meta. Copacabana (75,1%) e Beira-Mar (84,3%) concentram o problema. Aldeota (110,9%) lidera.</p></div>
+    <div class="ins"><h3>O gap está no Sul e no Sudeste</h3><p>Nordeste (100,3%) e Norte (109,0%) superaram a meta. Sudeste (95,3%) e Sul (93,3%) ficaram para trás.</p></div>
+  </div>
+  <figure class="shot" style="margin-top:22px"><img src="img/painel-desktop-2025.jpg" alt="Painel filtrado em 2025 com selos de variação contra o ano anterior em cada cartão e no ranking de lojas" width="1414" height="794" loading="lazy"></figure>
+</section>
+
+<section class="wrap" id="modelo">
+  <div class="two">
+    <div>
+      <h2>Como foi construído</h2>
+      <p class="sub">Modelo estrela no formato PBIP, versionado no Git.</p>
+      <div class="list">
+        <div><b>Modelo estrela</b><span>fVendas e fMetas ligadas a dLojas, dProdutos e dCalendario, com relacionamentos 1:N de direção única.</span></div>
+        <div><b>Calendário em Python</b><span>dCalendario gerado com pandas, com ano, semestre, trimestre, mês e dia da semana, e marcado como tabela de datas.</span></div>
+        <div><b>Medidas organizadas</b><span>Pastas para Vendas, Metas, Ano Anterior e Visuais HTML, com formatação em R$ e %.</span></div>
+        <div><b>Visuais em HTML/SVG feitos no DAX</b><span>Cartões, anel de meta e mapa do Brasil em tile map. São medidas que geram HTML, sem JavaScript e sem depender da internet.</span></div>
+        <div><b>Layout para celular</b><span>Versão própria para tela estreita, com cartões 2x2 e filtros de ano, semestre, mês e cidade.</span></div>
+      </div>
+    </div>
+    <div style="padding-top:62px">
+      <pre><span class="c">-- Comparação com o ano anterior</span>
+Faturamento AA =
+CALCULATE ( [Faturamento],
+    SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+
+<span class="c">-- Atingimento da meta</span>
+% Meta = DIVIDE ( [Faturamento], [Meta] )
+
+<span class="c">-- Variação contra o ano anterior</span>
+Var % Faturamento =
+DIVIDE ( [Faturamento] - [Faturamento AA], [Faturamento AA] )</pre>
+    </div>
+  </div>
+  <h2 style="margin-top:36px">Também no celular</h2>
+  <p class="sub">Layout próprio para tela estreita: filtros no topo, cartões 2x2, meta, mapa e ranking.</p>
+  <figure class="shot" style="max-width:860px"><img src="img/painel-celular.jpg" alt="Layout do painel no celular com filtros, cartões 2x2, anel da meta, mapa por UF e ranking de lojas" width="1151" height="651" loading="lazy"></figure>
+  <div class="chips">
+    <span class="chip">Power BI (PBIP · TMDL · PBIR)</span><span class="chip">DAX</span><span class="chip">Power Query</span><span class="chip">Python · pandas</span><span class="chip">HTML · CSS · SVG</span><span class="chip">Git · GitHub</span>
+  </div>
+</section>
+
+<footer class="wrap">
+  Projeto de <b>Keilien Leticia</b> · Dados fictícios, de uma base de aula usada para fins didáticos · <a href="https://github.com/KeilienLeticia/Rede-Lojas">github.com/KeilienLeticia/Rede-Lojas</a>
+</footer>
+</body>
+</html>
