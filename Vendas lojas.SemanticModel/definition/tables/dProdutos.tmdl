@@ -1,0 +1,62 @@
+table dProdutos
+	lineageTag: d3f3c6e2-fb7e-4e8f-b1e3-945c423d3b8a
+
+	column 'ID Produto'
+		dataType: string
+		lineageTag: 0364863a-8d97-41ca-af06-42e98fc6b9c8
+		summarizeBy: none
+		sourceColumn: ID Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produto
+		dataType: string
+		lineageTag: 7c48a02b-3059-4fb4-a5d3-4f3d6706449d
+		summarizeBy: none
+		sourceColumn: Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoria
+		dataType: string
+		lineageTag: 959b459d-8e9e-44bc-a96e-ab36c798fc94
+		summarizeBy: none
+		sourceColumn: Categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column Preço
+		dataType: decimal
+		formatString: 0
+		lineageTag: 64b9ed55-fcf9-4ee8-af8d-f8d3cf2c1fe5
+		summarizeBy: none
+		sourceColumn: Preço
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Custo Unitário'
+		dataType: decimal
+		lineageTag: 6a0edbc1-953e-4355-a9e6-f2f64b98dad0
+		summarizeBy: none
+		sourceColumn: Custo Unitário
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dProdutos = m
+		mode: import
+		queryGroup: Tabelas\Dimensão
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\keilien.leticia\Desktop\Powerbi-Hashtag\Vendas\drive-download-20261127T114846Z-1-001\Base_Vendas_Rede_Lojas.xlsx"), null, true),
+				    dProdutos_Sheet = Fonte{[Item="dProdutos",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(dProdutos_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID Produto", type text}, {"Produto", type text}, {"Categoria", type text}, {"Preço", Currency.Type}, {"Custo Unitário", Currency.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+

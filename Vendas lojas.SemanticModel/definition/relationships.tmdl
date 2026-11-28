@@ -1,0 +1,20 @@
+relationship 'fVendas_ID Loja_dLojas_ID Loja'
+	fromColumn: fVendas.'ID Loja'
+	toColumn: dLojas.'ID Loja'
+
+relationship 'fMetas_ID Loja_dLojas_ID Loja'
+	fromColumn: fMetas.'ID Loja'
+	toColumn: dLojas.'ID Loja'
+
+relationship 'fVendas_ID Produto_dProdutos_ID Produto'
+	fromColumn: fVendas.'ID Produto'
+	toColumn: dProdutos.'ID Produto'
+
+relationship 2f3494b6-99f7-b01f-c54e-9204e8274a06
+	fromColumn: fVendas.Data
+	toColumn: dCalendario.Data
+
+relationship fMetas_Mês_dCalendario_Data
+	fromColumn: fMetas.Mês
+	toColumn: dCalendario.Data
+

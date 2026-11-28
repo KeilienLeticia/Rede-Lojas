@@ -1,0 +1,156 @@
+table dCalendario
+	lineageTag: cf541400-e5b9-44e4-83ae-04b17f782a21
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isUnique
+		formatString: dd/MM/yyyy
+		lineageTag: c643cea4-8abb-45e0-a4c0-461a23d9e0b2
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 3cf51228-0931-4ec8-bf5c-859f2b94b424
+		summarizeBy: none
+		sourceColumn: Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês
+		dataType: int64
+		formatString: 0
+		lineageTag: adc3c428-a28c-43b2-9e0a-d9adec51526b
+		summarizeBy: none
+		sourceColumn: Mês Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome Mês'
+		dataType: string
+		lineageTag: 4e13969d-a1cf-4d8a-b07b-6d9f349862c0
+		summarizeBy: none
+		sourceColumn: Mês
+		sortByColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mês Abrev'
+		dataType: string
+		lineageTag: c66d1b3a-99cc-4615-9f28-fcbcf7200f3a
+		summarizeBy: none
+		sourceColumn: Mês Abrev
+		sortByColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: 0f2eaf9f-5302-4506-a190-4cd77c73970e
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano-Mês
+		dataType: int64
+		formatString: 0
+		lineageTag: e6227f32-e10b-4e78-91d9-0dc2dd69e722
+		summarizeBy: none
+		sourceColumn: Ano-Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês/Ano
+		dataType: string
+		lineageTag: fe19248a-0140-46cd-aafc-4aa3dca58b48
+		summarizeBy: none
+		sourceColumn: Mês/Ano
+		sortByColumn: Ano-Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dia
+		dataType: int64
+		formatString: 0
+		lineageTag: b593a268-3f8b-4128-91d5-0d48fad69d5f
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dia Semana Num'
+		dataType: int64
+		formatString: 0
+		lineageTag: fda38825-f585-482f-a9f9-6152053967d5
+		summarizeBy: none
+		sourceColumn: Dia Semana Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dia Semana'
+		dataType: string
+		lineageTag: 5f3a461b-6803-4a2f-8a01-252933e71ddf
+		summarizeBy: none
+		sourceColumn: Dia Semana
+		sortByColumn: 'Dia Semana Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Semana Ano'
+		dataType: int64
+		formatString: 0
+		lineageTag: 196d3284-711f-45da-b6a5-5cf5373926b6
+		summarizeBy: none
+		sourceColumn: Semana Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fim de Semana'
+		dataType: string
+		lineageTag: 9daf6159-e21d-49d4-8b53-26d47fb7907c
+		summarizeBy: none
+		sourceColumn: Fim de Semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Início Mês'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 3cc47735-f25d-4488-b29d-1a17cdd0ea1a
+		summarizeBy: none
+		sourceColumn: Início Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semestre = IF ( dCalendario[Mês] <= 6, "1º", "2º" )
+		dataType: string
+		lineageTag: b5e5ed9c-ecbf-4b07-8e1f-a07e8810beb1
+		summarizeBy: none
+		sortByColumn: 'Semestre Num'
+
+	column 'Semestre Num' = IF ( dCalendario[Mês] <= 6, 1, 2 )
+		dataType: int64
+		isHidden
+		lineageTag: 10f695e1-15ef-45db-a288-6d007e28b9e2
+		summarizeBy: none
+
+	partition dCalendario = m
+		mode: import
+		queryGroup: Tabelas\Dimensão
+		source =
+				let
+				    Fonte = Python.Execute("import pandas as pd#(lf)meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']#(lf)dias = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']#(lf)d = pd.date_range('2024-01-01', '2025-12-31', freq='D')#(lf)dCalendario = pd.DataFrame({'Data': d.strftime('%Y-%m-%d')})#(lf)dCalendario['Ano'] = d.year#(lf)dCalendario['Mês Num'] = d.month#(lf)dCalendario['Mês'] = [meses[m - 1] for m in d.month]#(lf)dCalendario['Mês Abrev'] = dCalendario['Mês'].str[:3]#(lf)dCalendario['Trimestre'] = ['T' + str(q) for q in d.quarter]#(lf)dCalendario['Ano-Mês'] = d.year * 100 + d.month#(lf)dCalendario['Mês/Ano'] = dCalendario['Mês Abrev'] + '/' + dCalendario['Ano'].astype(str)#(lf)dCalendario['Dia'] = d.day#(lf)dCalendario['Dia Semana Num'] = d.dayofweek + 1#(lf)dCalendario['Dia Semana'] = [dias[x] for x in d.dayofweek]#(lf)dCalendario['Semana Ano'] = [int(x) for x in d.isocalendar().week]#(lf)dCalendario['Fim de Semana'] = ['Sim' if x >= 5 else 'Não' for x in d.dayofweek]#(lf)dCalendario['Início Mês'] = d.to_period('M').to_timestamp().strftime('%Y-%m-%d')#(lf)"),
+				    dCalendario1 = Fonte{[Name="dCalendario"]}[Value],
+				    Tipos = Table.TransformColumnTypes(dCalendario1, {{"Data", type date}, {"Ano", Int64.Type}, {"Mês Num", Int64.Type}, {"Mês", type text}, {"Mês Abrev", type text}, {"Trimestre", type text}, {"Ano-Mês", Int64.Type}, {"Mês/Ano", type text}, {"Dia", Int64.Type}, {"Dia Semana Num", Int64.Type}, {"Dia Semana", type text}, {"Semana Ano", Int64.Type}, {"Fim de Semana", type text}, {"Início Mês", type date}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

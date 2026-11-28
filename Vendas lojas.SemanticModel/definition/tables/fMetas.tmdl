@@ -1,0 +1,47 @@
+table fMetas
+	lineageTag: 3e47a134-e9ea-4e71-9869-e56efea92fb3
+
+	column Mês
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f1a925d2-0596-4a46-8f47-875284fd7324
+		summarizeBy: none
+		sourceColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'ID Loja'
+		dataType: string
+		lineageTag: b24bee3a-0a27-4d91-8618-adc2408a0cfd
+		summarizeBy: none
+		sourceColumn: ID Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Meta
+		dataType: decimal
+		formatString: 0
+		lineageTag: 0096fb8d-32ba-463f-bb18-eeed67420cc9
+		summarizeBy: sum
+		sourceColumn: Meta
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fMetas = m
+		mode: import
+		queryGroup: Tabelas\Fato
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\keilien.leticia\Desktop\Powerbi-Hashtag\Vendas\drive-download-20261127T114846Z-1-001\Base_Vendas_Rede_Lojas.xlsx"), null, true),
+				    fMetas_Sheet = Fonte{[Item="fMetas",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(fMetas_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Mês", type date}, {"ID Loja", type text}, {"Meta", Currency.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,314 @@
+/// Tabela para organizar as medidas do modelo.
+table _Medidas
+	lineageTag: 5810e573-b30c-42d7-add1-afcefd44b3e1
+
+	/// Soma do valor vendido.
+	measure Faturamento = SUM ( fVendas[Valor Venda] )
+		formatString: \R$ #,0.00;-\R$ #,0.00;\R$ #,0.00
+		displayFolder: 1. Vendas
+		lineageTag: 81275680-4980-41c9-8838-74f01434fc44
+
+	/// Soma do custo das vendas.
+	measure Custo = SUM ( fVendas[Custo Venda] )
+		formatString: \R$ #,0.00;-\R$ #,0.00;\R$ #,0.00
+		displayFolder: 1. Vendas
+		lineageTag: bd87809c-c4c8-4e01-86d9-e2af953881e3
+
+	/// Faturamento menos custo.
+	measure Lucro = [Faturamento] - [Custo]
+		formatString: \R$ #,0.00;-\R$ #,0.00;\R$ #,0.00
+		displayFolder: 1. Vendas
+		lineageTag: 0b79deea-7302-4024-9c38-de6bb2fc4e65
+
+	/// Lucro sobre faturamento.
+	measure 'Margem %' = DIVIDE ( [Lucro], [Faturamento] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1. Vendas
+		lineageTag: 75818296-aca8-4dca-9a9a-aafe81435918
+
+	/// Número de vendas (transações distintas).
+	measure 'Qtd Vendas' = DISTINCTCOUNT ( fVendas[ID Venda] )
+		formatString: #,0
+		displayFolder: 1. Vendas
+		lineageTag: ca8d618d-10a0-4ba3-9afe-ffcf75a89ecd
+
+	/// Faturamento por venda.
+	measure 'Ticket Médio' = DIVIDE ( [Faturamento], [Qtd Vendas] )
+		formatString: \R$ #,0.00;-\R$ #,0.00;\R$ #,0.00
+		displayFolder: 1. Vendas
+		lineageTag: 980eaa39-2cc9-4676-90f1-a1562235e403
+
+	/// Soma das metas mensais.
+	measure Meta = SUM ( fMetas[Meta] )
+		formatString: \R$ #,0.00;-\R$ #,0.00;\R$ #,0.00
+		displayFolder: 2. Metas
+		lineageTag: 1eb5db7a-9dc3-4bcc-86e1-268be0be8cb7
+
+	/// Faturamento sobre meta.
+	measure '% Meta' = DIVIDE ( [Faturamento], [Meta] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Metas
+		lineageTag: 686ab461-d101-43fb-ae77-2e5e0f222456
+
+	/// Faturamento no mesmo período do ano anterior.
+	measure 'Faturamento AA' = CALCULATE ( [Faturamento], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: \R$ #,0.00;-\R$ #,0.00;\R$ #,0.00
+		displayFolder: 3. Ano Anterior
+		lineageTag: b3170731-4bb1-498b-8f3a-50bcb4d04cf3
+
+	measure 'Var % Faturamento' = DIVIDE ( [Faturamento] - [Faturamento AA], [Faturamento AA] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Ano Anterior
+		lineageTag: 138f28dd-890f-4f5c-8b21-8026abfac234
+
+	measure 'Lucro AA' = CALCULATE ( [Lucro], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: \R$ #,0.00;-\R$ #,0.00;\R$ #,0.00
+		displayFolder: 3. Ano Anterior
+		lineageTag: 6bde39ce-b10b-45d3-b4ab-9458a9b90f86
+
+	measure 'Var % Lucro' = DIVIDE ( [Lucro] - [Lucro AA], [Lucro AA] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Ano Anterior
+		lineageTag: 6ff62af6-bf94-4c7c-b2d8-2470d9445037
+
+	measure 'Qtd Vendas AA' = CALCULATE ( [Qtd Vendas], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: #,0
+		displayFolder: 3. Ano Anterior
+		lineageTag: f626f973-ff86-4cd7-9aca-3a73ebcb589d
+
+	measure 'Var % Qtd Vendas' = DIVIDE ( [Qtd Vendas] - [Qtd Vendas AA], [Qtd Vendas AA] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Ano Anterior
+		lineageTag: 96b3a57d-252d-4714-a20f-8d5f2c71384b
+
+	measure 'Ticket Médio AA' = CALCULATE ( [Ticket Médio], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: \R$ #,0.00;-\R$ #,0.00;\R$ #,0.00
+		displayFolder: 3. Ano Anterior
+		lineageTag: b660b06f-40aa-4918-95fc-a765e1c04ce4
+
+	measure 'Var % Ticket Médio' = DIVIDE ( [Ticket Médio] - [Ticket Médio AA], [Ticket Médio AA] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Ano Anterior
+		lineageTag: df471592-3ddf-4bd1-bf00-65820380e1b5
+
+	/// Faixa de 4 cartões (Faturamento, Lucro, Vendas, Ticket Médio) para o visual HTML Content.
+	measure 'HTML Cartões' =
+			VAR _umAno = HASONEVALUE ( dCalendario[Ano] )
+			VAR _fat = [Faturamento]
+			VAR _luc = [Lucro]
+			VAR _mg = [Margem %]
+			VAR _qtd = [Qtd Vendas]
+			VAR _tkt = [Ticket Médio]
+			VAR _vFat = [Var % Faturamento]
+			VAR _vLuc = [Var % Lucro]
+			VAR _vQtd = [Var % Qtd Vendas]
+			VAR _vTkt = [Var % Ticket Médio]
+			VAR _fFat = IF ( ABS ( _fat ) >= 1000000, "R$ " & FORMAT ( _fat / 1000000, "#,0.0" ) & " mi", IF ( ABS ( _fat ) >= 1000, "R$ " & FORMAT ( _fat / 1000, "#,0.0" ) & " mil", "R$ " & FORMAT ( _fat, "#,0.00" ) ) )
+			VAR _fLuc = IF ( ABS ( _luc ) >= 1000000, "R$ " & FORMAT ( _luc / 1000000, "#,0.0" ) & " mi", IF ( ABS ( _luc ) >= 1000, "R$ " & FORMAT ( _luc / 1000, "#,0.0" ) & " mil", "R$ " & FORMAT ( _luc, "#,0.00" ) ) )
+			VAR _fTkt = IF ( ABS ( _tkt ) >= 1000000, "R$ " & FORMAT ( _tkt / 1000000, "#,0.0" ) & " mi", IF ( ABS ( _tkt ) >= 10000, "R$ " & FORMAT ( _tkt / 1000, "#,0.0" ) & " mil", "R$ " & FORMAT ( _tkt, "#,0.00" ) ) )
+			VAR _fQtd = FORMAT ( _qtd, "#,0" )
+			VAR _semBase = "<span class='b n'>sem comparação</span>"
+			VAR _aa = "<span>vs ano anterior</span>"
+			VAR _bFat = IF ( NOT _umAno || ISBLANK ( _vFat ), _semBase, IF ( _vFat >= 0, "<span class='b up'>▲ " & FORMAT ( _vFat, "+0.0%" ) & "</span>", "<span class='b dn'>▼ " & FORMAT ( _vFat, "0.0%" ) & "</span>" ) & _aa )
+			VAR _bLuc = IF ( NOT _umAno || ISBLANK ( _vLuc ), _semBase, IF ( _vLuc >= 0, "<span class='b up'>▲ " & FORMAT ( _vLuc, "+0.0%" ) & "</span>", "<span class='b dn'>▼ " & FORMAT ( _vLuc, "0.0%" ) & "</span>" ) )
+			VAR _bQtd = IF ( NOT _umAno || ISBLANK ( _vQtd ), _semBase, IF ( _vQtd >= 0, "<span class='b up'>▲ " & FORMAT ( _vQtd, "+0.0%" ) & "</span>", "<span class='b dn'>▼ " & FORMAT ( _vQtd, "0.0%" ) & "</span>" ) & _aa )
+			VAR _bTkt = IF ( NOT _umAno || ISBLANK ( _vTkt ), _semBase, IF ( _vTkt >= 0, "<span class='b up'>▲ " & FORMAT ( _vTkt, "+0.0%" ) & "</span>", "<span class='b dn'>▼ " & FORMAT ( _vTkt, "0.0%" ) & "</span>" ) & _aa )
+			VAR _css = "<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:'Segoe UI',Arial,sans-serif}.w{display:flex;gap:14px;width:100%;height:100%;padding:2px 2px 10px}.c{flex:1;min-width:0;position:relative;overflow:hidden;border-radius:18px;padding:0 20px 0 26px;display:flex;flex-direction:column;justify-content:center;gap:5px;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.5));border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 14px rgba(15,61,71,.09),inset 0 1px 0 rgba(255,255,255,.9);animation:up .8s cubic-bezier(.2,.8,.2,1) both}.c:nth-child(2){animation-delay:.12s}.c:nth-child(3){animation-delay:.24s}.c:nth-child(4){animation-delay:.36s}.c:before{content:'';position:absolute;left:0;top:16%;bottom:16%;width:5px;border-radius:0 6px 6px 0;background:var(--a)}.c:after{content:'';position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:var(--a);opacity:.12;filter:blur(10px)}.t{font-size:clamp(11px,12vh,17px);letter-spacing:.12em;text-transform:uppercase;color:#5f7178;font-weight:600;white-space:nowrap}.v{font-size:clamp(20px,min(40vh,3.3vw),60px);font-weight:700;color:#0f3d47;line-height:1.1;white-space:nowrap}.f{display:flex;align-items:center;gap:8px;font-size:clamp(10px,11vh,15px);color:#6b7b80;white-space:nowrap;overflow:hidden}.b{padding:3px 10px;border-radius:999px;font-weight:700}.up{color:#15803d;background:rgba(22,163,74,.14)}.dn{color:#b91c1c;background:rgba(220,38,38,.13)}.n{color:#6b7b80;background:rgba(100,116,139,.12);font-weight:600}.mg{font-weight:700;color:#4d7c5a}.k1{--a:linear-gradient(180deg,#0f766e,#2dd4bf)}.k2{--a:linear-gradient(180deg,#4d7c5a,#9cc5a1)}.k3{--a:linear-gradient(180deg,#c2410c,#f4a261)}.k4{--a:linear-gradient(180deg,#155e75,#38bdf8)}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}</style>"
+			RETURN
+			IF (
+			    ISBLANK ( _fat ),
+			    _css & "<div class='w'><div class='c k1'><div class='t'>Sem dados para o filtro</div></div></div>",
+			    _css & "<div class='w'>"
+			        & "<div class='c k1'><div class='t'>Faturamento</div><div class='v'>" & _fFat & "</div><div class='f'>" & _bFat & "</div></div>"
+			        & "<div class='c k2'><div class='t'>Lucro</div><div class='v'>" & _fLuc & "</div><div class='f'>" & _bLuc & "<span>Margem <span class='mg'>" & FORMAT ( _mg, "0.0%" ) & "</span></span></div></div>"
+			        & "<div class='c k3'><div class='t'>Vendas</div><div class='v'>" & _fQtd & "</div><div class='f'>" & _bQtd & "</div></div>"
+			        & "<div class='c k4'><div class='t'>Ticket Médio</div><div class='v'>" & _fTkt & "</div><div class='f'>" & _bTkt & "</div></div>"
+			        & "</div>"
+			)
+		displayFolder: 4. Visuais HTML
+		lineageTag: 6a23937b-6baa-4e0d-94de-1993dadd6f44
+
+	/// Painel de meta: anel com o gap destacado, quanto falta em dias de venda, atingimento mês a mês e lojas na meta. Para o visual HTML Content.
+	measure 'HTML Meta' =
+			VAR _fat = [Faturamento]
+			VAR _meta = [Meta]
+			VAR _pct = DIVIDE ( _fat, _meta )
+			VAR _ok = _pct >= 1
+			VAR _dash = INT ( MIN ( MAX ( _pct, 0 ), 1 ) * 314 )
+			VAR _gap = IF ( _ok, 0, 314 - _dash )
+			VAR _dif = ABS ( _meta - _fat )
+			VAR _fFat = IF ( ABS ( _fat ) >= 1000000, "R$ " & FORMAT ( _fat / 1000000, "#,0.0" ) & " mi", IF ( ABS ( _fat ) >= 1000, "R$ " & FORMAT ( _fat / 1000, "#,0.0" ) & " mil", "R$ " & FORMAT ( _fat, "#,0.00" ) ) )
+			VAR _fMeta = IF ( ABS ( _meta ) >= 1000000, "R$ " & FORMAT ( _meta / 1000000, "#,0.0" ) & " mi", IF ( ABS ( _meta ) >= 1000, "R$ " & FORMAT ( _meta / 1000, "#,0.0" ) & " mil", "R$ " & FORMAT ( _meta, "#,0.00" ) ) )
+			VAR _fDif = IF ( _dif >= 1000000, "R$ " & FORMAT ( _dif / 1000000, "#,0.0" ) & " mi", IF ( _dif >= 1000, "R$ " & FORMAT ( _dif / 1000, "#,0.0" ) & " mil", "R$ " & FORMAT ( _dif, "#,0.00" ) ) )
+			VAR _dias = COUNTROWS ( FILTER ( VALUES ( dCalendario[Data] ), NOT ISBLANK ( [Faturamento] ) ) )
+			VAR _gapDias = ROUNDUP ( DIVIDE ( _dif, DIVIDE ( _fat, _dias ) ), 0 )
+			VAR _m = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dCalendario, dCalendario[Ano-Mês], dCalendario[Mês/Ano] ), "p", DIVIDE ( [Faturamento], [Meta] ) ), NOT ISBLANK ( [p] ) )
+			VAR _nM = COUNTROWS ( _m )
+			VAR _nMok = COUNTROWS ( FILTER ( _m, [p] >= 1 ) ) + 0
+			VAR _bars = CONCATENATEX ( _m, "<i class='" & IF ( [p] >= 1, "y", "n" ) & "' style='height:" & MAX ( INT ( ( MIN ( MAX ( [p], 0.8 ), 1.1 ) - 0.8 ) / 0.3 * 100 ), 4 ) & "%' title='" & dCalendario[Mês/Ano] & " · " & FORMAT ( [p], "0.0%" ) & "'></i>", "", dCalendario[Ano-Mês], ASC )
+			VAR _l = FILTER ( ADDCOLUMNS ( VALUES ( dLojas[Loja] ), "p", DIVIDE ( [Faturamento], [Meta] ) ), NOT ISBLANK ( [p] ) )
+			VAR _nL = COUNTROWS ( _l )
+			VAR _nLok = COUNTROWS ( FILTER ( _l, [p] >= 1 ) ) + 0
+			VAR _dots = CONCATENATEX ( _l, "<b class='" & IF ( [p] >= 1, "y", "n" ) & "' title='" & SUBSTITUTE ( dLojas[Loja], "'", "" ) & " · " & FORMAT ( [p], "0.0%" ) & "'></b>", "", [p], DESC )
+			VAR _c1 = IF ( _ok, "#15803d", "#0f766e" )
+			VAR _c2 = IF ( _ok, "#4ade80", "#2dd4bf" )
+			VAR _tag = IF ( _ok, "<span class='tag ok'>▲ Meta batida</span>", "<span class='tag no'>▼ Abaixo da meta</span>" )
+			VAR _css = "<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:'Segoe UI',Arial,sans-serif;color:#0f3d47}.w{width:calc(100vw - 6px);height:calc(100vh - 14px);margin:3px 3px 11px;padding:2.2vh 4vw;display:flex;flex-direction:column;gap:1.8vh;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 14px rgba(15,61,71,.09),inset 0 1px 0 rgba(255,255,255,.9);animation:up .8s cubic-bezier(.2,.8,.2,1) both}.w:after{content:'';position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(#f4a261,transparent 70%);opacity:.16;pointer-events:none}.h{display:flex;justify-content:space-between;align-items:center;gap:6px}.t{font-size:clamp(10px,min(3.8vh,3.9vw),15px);letter-spacing:.1em;text-transform:uppercase;color:#5f7178;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tag{font-size:clamp(9px,min(3.2vh,3.3vw),13px);font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}.ok{color:#15803d;background:rgba(22,163,74,.14)}.no{color:#c2410c;background:rgba(249,115,102,.15)}.top{flex:1;min-height:0;display:flex;align-items:center;gap:4vw}.rw{position:relative;flex:none;width:min(40vh,42vw);height:min(40vh,42vw)}.rw svg{width:100%;height:100%;display:block}.p{filter:drop-shadow(0 0 4px rgba(20,184,166,.45));animation:fill 1.4s cubic-bezier(.2,.8,.2,1) .2s both}.gp{animation:fade 1s ease 1.3s both}.ct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.pc{font-size:min(8vh,8.4vw);font-weight:800;line-height:1}.ps{font-size:max(7px,min(2.6vh,2.7vw));color:#6b7b80;text-transform:uppercase;letter-spacing:.12em;margin-top:2px}.k{display:flex;flex-direction:column;gap:.9vh;min-width:0;flex:1}.kl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,min(3vh,3.1vw),12px);text-transform:uppercase;letter-spacing:.1em;color:#6b7b80;font-weight:600}.kv{font-size:clamp(12px,min(8vh,6.4vw),34px);font-weight:800;line-height:1.05;white-space:nowrap}.kv.no{background:none;color:#c2410c}.kv.ok{background:none;color:#15803d}.kd{font-size:clamp(9px,min(3.2vh,3.6vw),14px);color:#6b7b80}.kd b{color:#0f3d47}.kr{overflow:hidden;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:.8vh;border-top:1px solid rgba(15,61,71,.08);font-size:clamp(9px,min(3.3vh,3.5vw),14px);color:#6b7b80;white-space:nowrap}.kr b{color:#0f3d47;font-size:clamp(10px,min(4vh,4.3vw),17px)}.sec{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(9px,min(3.1vh,3.2vw),13px);color:#6b7b80;margin-bottom:.8vh;white-space:nowrap;gap:6px}.sec span:first-child{text-transform:uppercase;letter-spacing:.1em;font-weight:600}.sec b{color:#0f3d47}.bars{position:relative;height:clamp(18px,13vh,64px);display:flex;align-items:flex-end;gap:2px}.bars:after{content:'';position:absolute;left:0;right:0;bottom:67%;border-top:1px dashed rgba(15,61,71,.35)}.bars i{flex:1;border-radius:3px 3px 1px 1px;transform-origin:bottom;animation:gr .9s cubic-bezier(.2,.8,.2,1) .3s both}.bars i.y{background:linear-gradient(#2dd4bf,#0f766e)}.bars i.n{background:linear-gradient(#fdba74,#f97366);opacity:.8}.dots{display:flex;gap:5px;flex-wrap:wrap}.dots b{width:clamp(8px,min(3.5vh,3.6vw),14px);height:clamp(8px,min(3.5vh,3.6vw),14px);border-radius:50%;animation:pop .5s ease .8s both}.dots b.y{background:#14b8a6;box-shadow:0 0 6px rgba(20,184,166,.6)}.dots b.n{background:rgba(249,115,102,.75)}@media (max-height:300px){.ls{display:none}}@media (max-height:230px){.ms,.kr{display:none}}@media (max-height:150px){.kd{display:none}}@keyframes fill{from{stroke-dasharray:0 314}}@keyframes fade{from{opacity:0}}@keyframes gr{from{transform:scaleY(0)}}@keyframes pop{from{transform:scale(0)}}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}</style>"
+			VAR _ring = "<svg viewBox='0 0 120 120'><defs><linearGradient id='gm' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='" & _c1 & "'/><stop offset='1' stop-color='" & _c2 & "'/></linearGradient></defs><circle cx='60' cy='60' r='50' fill='none' stroke='rgba(15,61,71,.07)' stroke-width='10'/><circle class='gp' cx='60' cy='60' r='50' fill='none' stroke='#f97366' stroke-opacity='.45' stroke-width='10' stroke-dasharray='" & _gap & " 314' stroke-dashoffset='-" & _dash & "' transform='rotate(-90 60 60)'/><circle class='p' cx='60' cy='60' r='50' fill='none' stroke='url(#gm)' stroke-width='10' stroke-linecap='" & IF ( _dash > 0, "round", "butt" ) & "' stroke-dasharray='" & _dash & " 314' transform='rotate(-90 60 60)'/><line x1='60' y1='2' x2='60' y2='18' stroke='#0f3d47' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/></svg>"
+			VAR _falta = "<div class='k'><div class='kl'>" & IF ( _ok, "Acima da meta", "Falta para a meta" ) & "</div><div class='kv " & IF ( _ok, "ok", "no" ) & "'>" & _fDif & "</div><div class='kd'>≈ <b>" & FORMAT ( _gapDias, "0" ) & " dias</b> de venda no ritmo atual</div><div class='kr'><span>Realizado</span><b>" & _fFat & "</b></div><div class='kr'><span>Meta</span><b>" & _fMeta & "</b></div></div>"
+			VAR _mes = "<div class='ms'><div class='sec'><span>Atingimento mensal</span><span><b>" & _nMok & "</b> de " & _nM & " meses na meta</span></div><div class='bars'>" & _bars & "</div></div>"
+			VAR _loj = "<div class='ls'><div class='sec'><span>Lojas na meta</span><span><b>" & _nLok & "</b> de " & _nL & "</span></div><div class='dots'>" & _dots & "</div></div>"
+			RETURN
+			IF (
+			    ISBLANK ( _meta ),
+			    _css & "<div class='w'><div class='h'><div class='t'>Meta de faturamento</div></div><div class='top'><div class='kd'>Sem meta para o filtro selecionado</div></div></div>",
+			    _css & "<div class='w'><div class='h'><div class='t'>Meta de faturamento</div>" & _tag & "</div>"
+			        & "<div class='top'><div class='rw'>" & _ring & "<div class='ct'><div class='pc'>" & FORMAT ( _pct, "0.0%" ) & "</div><div class='ps'>da meta</div></div></div>" & _falta & "</div>"
+			        & _mes & _loj & "</div>"
+			)
+		displayFolder: 4. Visuais HTML
+		lineageTag: f8264f73-620e-412b-9d6a-1393e62bcdf1
+
+	/// Mapa de UFs em mosaico (% da meta), ranking de regiões e ranking de lojas para o visual HTML Content.
+	measure 'HTML Regiões' =
+			VAR _umAno = HASONEVALUE ( dCalendario[Ano] )
+			VAR _grid = DATATABLE ( "UF", STRING, "C", INTEGER, "R", INTEGER, { { "RR", 2, 0 }, { "AP", 3, 0 }, { "AM", 1, 1 }, { "PA", 2, 1 }, { "MA", 3, 1 }, { "CE", 4, 1 }, { "RN", 5, 1 }, { "AC", 0, 2 }, { "RO", 1, 2 }, { "TO", 2, 2 }, { "PI", 3, 2 }, { "PE", 4, 2 }, { "PB", 5, 2 }, { "MT", 1, 3 }, { "GO", 2, 3 }, { "BA", 3, 3 }, { "SE", 4, 3 }, { "AL", 5, 3 }, { "MS", 1, 4 }, { "DF", 2, 4 }, { "MG", 3, 4 }, { "ES", 4, 4 }, { "SP", 2, 5 }, { "RJ", 3, 5 }, { "PR", 2, 6 }, { "RS", 1, 7 }, { "SC", 2, 7 } } )
+			VAR _uf = ADDCOLUMNS ( _grid, "P", CALCULATE ( [% Meta], KEEPFILTERS ( TREATAS ( { [UF] }, dLojas[UF] ) ) ), "N", CALCULATE ( DISTINCTCOUNT ( dLojas[ID Loja] ), KEEPFILTERS ( TREATAS ( { [UF] }, dLojas[UF] ) ) ) )
+			VAR _nUF = COUNTROWS ( FILTER ( _uf, NOT ISBLANK ( [P] ) ) ) + 0
+			VAR _tiles = CONCATENATEX ( _uf,
+			    VAR _x = [C] * 46
+			    VAR _y = [R] * 46
+			    VAR _p = [P]
+			    VAR _cls = IF ( ISBLANK ( _p ), "z", IF ( _p >= 1.03, "t2", IF ( _p >= 1, "t1", IF ( _p >= 0.95, "c1", "c2" ) ) ) )
+			    RETURN "<g class='tl " & _cls & "' style='animation-delay:" & ( [R] * 60 + [C] * 30 ) & "ms'><rect x='" & _x & "' y='" & _y & "' width='40' height='40' rx='10'/>"
+			        & IF ( ISBLANK ( _p ),
+			            "<text class='u' x='" & ( _x + 20 ) & "' y='" & ( _y + 24 ) & "'>" & [UF] & "</text>",
+			            "<text class='u' x='" & ( _x + 20 ) & "' y='" & ( _y + 19 ) & "'>" & [UF] & "</text><text class='pv' x='" & ( _x + 20 ) & "' y='" & ( _y + 31 ) & "'>" & FORMAT ( _p, "0%" ) & "</text><title>" & [UF] & " · " & [N] & IF ( [N] > 1, " lojas", " loja" ) & " · " & FORMAT ( _p, "0.0%" ) & " da meta</title>" )
+			        & "</g>", "" )
+			VAR _r = FILTER ( ADDCOLUMNS ( VALUES ( dLojas[Região] ), "F", [Faturamento], "P", [% Meta], "N", CALCULATE ( DISTINCTCOUNT ( dLojas[ID Loja] ) ) ), NOT ISBLANK ( [F] ) )
+			VAR _rMax = MAXX ( _r, [F] )
+			VAR _regs = CONCATENATEX ( _r,
+			    VAR _f = [F]
+			    VAR _p = [P]
+			    RETURN "<div class='rr'><div class='rt'><span class='rn'>" & dLojas[Região] & "</span><span class='rq'>" & [N] & IF ( [N] > 1, " lojas", " loja" ) & "</span><span class='rp " & IF ( _p >= 1, "y", "n" ) & "'>" & FORMAT ( _p, "0.0%" ) & "</span></div><div class='rb'><i style='width:" & MAX ( INT ( DIVIDE ( _f, _rMax ) * 100 ), 2 ) & "%'></i></div><div class='rv'><b>R$ " & IF ( _f >= 1000000, FORMAT ( _f / 1000000, "#,0.0" ) & " mi", FORMAT ( _f / 1000, "#,0.0" ) & " mil" ) & "</b> faturados</div></div>",
+			    "", [F], DESC )
+			VAR _l = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dLojas, dLojas[Loja], dLojas[UF] ), "P", [% Meta], "V", [Var % Faturamento] ), NOT ISBLANK ( [P] ) )
+			VAR _lojas = CONCATENATEX ( _l,
+			    VAR _p = [P]
+			    VAR _v = [V]
+			    VAR _rk = COUNTROWS ( FILTER ( _l, [P] > _p ) ) + 1
+			    VAR _c = IF ( _p >= 1, "y", "n" )
+			    RETURN "<div class='lr'><span class='lk'>" & _rk & "</span><span class='ln'>" & SUBSTITUTE ( dLojas[Loja], "'", "" ) & "<em>" & dLojas[UF] & "</em></span><span class='lb'><i class='" & _c & "' style='width:" & MAX ( INT ( ( MIN ( MAX ( _p, 0.8 ), 1.1 ) - 0.8 ) / 0.3 * 100 ), 3 ) & "%'></i></span><span class='lp " & _c & "'>" & FORMAT ( _p, "0.0%" )
+			        & IF ( _umAno && NOT ISBLANK ( _v ), IF ( _v >= 0, "<small class='up'>▲" & FORMAT ( _v, "0%" ) & "</small>", "<small class='dn'>▼" & FORMAT ( -_v, "0%" ) & "</small>" ) )
+			        & "</span></div>",
+			    "", [P], DESC )
+			VAR _fat = [Faturamento]
+			VAR _nL = COUNTROWS ( _l ) + 0
+			VAR _css = "<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:'Segoe UI',Arial,sans-serif;color:#0f3d47}.w{width:calc(100vw - 6px);height:calc(100vh - 14px);margin:3px 3px 11px;padding:2.4vh 1.8vw;display:flex;flex-direction:column;gap:1.8vh;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 14px rgba(15,61,71,.09),inset 0 1px 0 rgba(255,255,255,.9);animation:up .8s cubic-bezier(.2,.8,.2,1) both}.w:after{content:'';position:absolute;left:-70px;bottom:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(#9cc5a1,transparent 70%);opacity:.2;pointer-events:none}.h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.t{font-size:clamp(10px,3vh,15px);letter-spacing:.1em;text-transform:uppercase;color:#5f7178;font-weight:700;white-space:nowrap}.hs{font-size:clamp(9px,2.6vh,13px);color:#6b7b80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hs b{color:#0f3d47}.g{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.3fr);gap:2.4vw}.col{min-height:0;display:flex;flex-direction:column;gap:1vh}.st{font-size:clamp(8px,2.3vh,11px);letter-spacing:.1em;text-transform:uppercase;color:#6b7b80;font-weight:600;white-space:nowrap}.map{flex:1;min-height:0;width:100%;display:block}.tl{animation:pop .5s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:center}.tl rect{stroke:rgba(255,255,255,.95);stroke-width:1}.z rect{fill:rgba(15,61,71,.06)}.z text{fill:#a9b6ba}.c2 rect{fill:#f97366}.c1 rect{fill:#fdba74}.t1 rect{fill:#7dd3c0}.t2 rect{fill:#0f766e;filter:drop-shadow(0 0 4px rgba(20,184,166,.55))}.u{font-size:11px;font-weight:800;text-anchor:middle;fill:#0f3d47}.pv{font-size:9px;font-weight:600;text-anchor:middle;fill:#0f3d47}.c2 text,.t2 text{fill:#fff}.lg{display:flex;flex-wrap:wrap;gap:.5vh .9vw;font-size:clamp(7px,2vh,10px);color:#6b7b80}.lg span{display:flex;align-items:center;gap:4px;white-space:nowrap}.lg i{width:9px;height:9px;border-radius:3px;display:inline-block}.lg .c2{background:#f97366}.lg .c1{background:#fdba74}.lg .t1{background:#7dd3c0}.lg .t2{background:#0f766e}.lg .z{background:rgba(15,61,71,.1)}.rr{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.6vh;border-bottom:1px solid rgba(15,61,71,.07)}.rr:last-child{border-bottom:0}.rt{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.rn{font-size:clamp(10px,3vh,15px);font-weight:700}.rq{font-size:clamp(8px,2.2vh,11px);color:#6b7b80;flex:1}.rp{font-size:clamp(9px,2.7vh,14px);font-weight:800}.rb{height:clamp(4px,1.4vh,8px);border-radius:99px;background:rgba(15,61,71,.07);overflow:hidden}.rb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f766e,#2dd4bf);transform-origin:left;animation:gw 1s cubic-bezier(.2,.8,.2,1) .3s both}.rv{font-size:clamp(8px,2.3vh,12px);color:#6b7b80}.rv b{color:#0f3d47}.y{color:#15803d}.n{color:#c2410c}.lr{flex:1;min-height:0;display:grid;grid-template-columns:clamp(14px,3.4vh,20px) minmax(0,1fr) minmax(0,.8fr) 7.4em;align-items:center;gap:.8vw;font-size:clamp(8px,2.5vh,13px);white-space:nowrap}.lk{width:clamp(14px,3.4vh,20px);height:clamp(14px,3.4vh,20px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(7px,1.9vh,10px);font-weight:700;background:rgba(15,61,71,.07);color:#5f7178}.ln{overflow:hidden;text-overflow:ellipsis;font-weight:600}.ln em{font-style:normal;font-weight:600;color:#8a9a9f;font-size:.8em;margin-left:5px;letter-spacing:.05em}.lb{position:relative;height:clamp(4px,1.3vh,8px);border-radius:99px;background:rgba(15,61,71,.07)}.lb:after{content:'';position:absolute;left:67%;top:-3px;bottom:-3px;border-left:1px dashed rgba(15,61,71,.45)}.lb i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:gw 1s cubic-bezier(.2,.8,.2,1) .4s both}.lb i.y{background:linear-gradient(90deg,#0f766e,#2dd4bf)}.lb i.n{background:linear-gradient(90deg,#fdba74,#f97366)}.lp{font-weight:800;text-align:right}.lp small{font-size:.75em;font-weight:700;margin-left:5px}.up{color:#15803d}.dn{color:#b91c1c}@media (max-width:640px){.g{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}.rg{display:none}}@keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes gw{from{transform:scaleX(0)}}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}</style>"
+			VAR _legend = "<div class='lg'><span><i class='c2'></i>&lt; 95%</span><span><i class='c1'></i>95–100%</span><span><i class='t1'></i>100–103%</span><span><i class='t2'></i>≥ 103%</span><span><i class='z'></i>sem loja</span></div>"
+			RETURN
+			IF (
+			    ISBLANK ( _fat ),
+			    _css & "<div class='w'><div class='h'><div class='t'>Desempenho por região</div><div class='hs'>Sem dados para o filtro</div></div></div>",
+			    _css & "<div class='w'><div class='h'><div class='t'>Desempenho por região</div><div class='hs'><b>" & _nL & " lojas</b> em <b>" & _nUF & " UFs</b> · % da meta</div></div>"
+			        & "<div class='g'>"
+			        & "<div class='col'><div class='st'>Mapa · % da meta por UF</div><svg class='map' viewBox='0 0 270 362' preserveAspectRatio='xMidYMid meet'>" & _tiles & "</svg>" & _legend & "</div>"
+			        & "<div class='col rg'><div class='st'>Regiões</div>" & _regs & "</div>"
+			        & "<div class='col'><div class='st'>Ranking de lojas · % da meta</div>" & _lojas & "</div>"
+			        & "</div></div>"
+			)
+		displayFolder: 4. Visuais HTML
+		lineageTag: f8ddb81b-e9b0-4156-84db-be499f4bbe2d
+
+	/// Cartões em grade 2x2 para o layout móvel (HTML Content).
+	measure 'HTML Cartões Mobile' =
+			VAR _umAno = HASONEVALUE ( dCalendario[Ano] )
+			VAR _fat = [Faturamento]
+			VAR _luc = [Lucro]
+			VAR _mg = [Margem %]
+			VAR _qtd = [Qtd Vendas]
+			VAR _tkt = [Ticket Médio]
+			VAR _vFat = [Var % Faturamento]
+			VAR _vLuc = [Var % Lucro]
+			VAR _vQtd = [Var % Qtd Vendas]
+			VAR _vTkt = [Var % Ticket Médio]
+			VAR _fFat = IF ( ABS ( _fat ) >= 1000000, "R$ " & FORMAT ( _fat / 1000000, "#,0.0" ) & " mi", IF ( ABS ( _fat ) >= 1000, "R$ " & FORMAT ( _fat / 1000, "#,0" ) & " mil", "R$ " & FORMAT ( _fat, "#,0" ) ) )
+			VAR _fLuc = IF ( ABS ( _luc ) >= 1000000, "R$ " & FORMAT ( _luc / 1000000, "#,0.0" ) & " mi", IF ( ABS ( _luc ) >= 1000, "R$ " & FORMAT ( _luc / 1000, "#,0" ) & " mil", "R$ " & FORMAT ( _luc, "#,0" ) ) )
+			VAR _fTkt = IF ( ABS ( _tkt ) >= 10000, "R$ " & FORMAT ( _tkt / 1000, "#,0" ) & " mil", "R$ " & FORMAT ( _tkt, "#,0" ) )
+			VAR _fQtd = FORMAT ( _qtd, "#,0" )
+			VAR _sem = "<span class='b n'>sem comparação</span>"
+			VAR _bFat = IF ( NOT _umAno || ISBLANK ( _vFat ), _sem, IF ( _vFat >= 0, "<span class='b up'>▲ " & FORMAT ( _vFat, "+0.0%" ) & "</span>", "<span class='b dn'>▼ " & FORMAT ( _vFat, "0.0%" ) & "</span>" ) )
+			VAR _bLuc = IF ( NOT _umAno || ISBLANK ( _vLuc ), _sem, IF ( _vLuc >= 0, "<span class='b up'>▲ " & FORMAT ( _vLuc, "+0.0%" ) & "</span>", "<span class='b dn'>▼ " & FORMAT ( _vLuc, "0.0%" ) & "</span>" ) )
+			VAR _bQtd = IF ( NOT _umAno || ISBLANK ( _vQtd ), _sem, IF ( _vQtd >= 0, "<span class='b up'>▲ " & FORMAT ( _vQtd, "+0.0%" ) & "</span>", "<span class='b dn'>▼ " & FORMAT ( _vQtd, "0.0%" ) & "</span>" ) )
+			VAR _bTkt = IF ( NOT _umAno || ISBLANK ( _vTkt ), _sem, IF ( _vTkt >= 0, "<span class='b up'>▲ " & FORMAT ( _vTkt, "+0.0%" ) & "</span>", "<span class='b dn'>▼ " & FORMAT ( _vTkt, "0.0%" ) & "</span>" ) )
+			VAR _css = "<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:'Segoe UI',Arial,sans-serif;color:#0f3d47}.w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;width:calc(100vw - 4px);height:calc(100vh - 10px);margin:2px 2px 8px}.c{min-width:0;min-height:0;position:relative;overflow:hidden;border-radius:16px;padding:0 8px 0 14px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 10px rgba(15,61,71,.08),inset 0 1px 0 rgba(255,255,255,.9);animation:up .8s cubic-bezier(.2,.8,.2,1) both}.c:nth-child(2){animation-delay:.1s}.c:nth-child(3){animation-delay:.2s}.c:nth-child(4){animation-delay:.3s}.c:before{content:'';position:absolute;left:0;top:18%;bottom:18%;width:4px;border-radius:0 5px 5px 0;background:var(--a)}.c:after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--a);opacity:.12;filter:blur(8px)}.t{font-size:clamp(8px,min(5.5vh,3.3vw),12px);letter-spacing:.1em;text-transform:uppercase;color:#5f7178;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v{font-size:clamp(13px,min(14vh,6.2vw),30px);font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:clamp(8px,min(4.8vh,3vw),12px);color:#6b7b80}.b{padding:1px 7px;border-radius:999px;font-weight:700;white-space:nowrap}.up{color:#15803d;background:rgba(22,163,74,.14)}.dn{color:#b91c1c;background:rgba(220,38,38,.13)}.n{color:#6b7b80;background:rgba(100,116,139,.12);font-weight:600}.mg{white-space:nowrap}.mg b{color:#4d7c5a}.k1{--a:linear-gradient(180deg,#0f766e,#2dd4bf)}.k2{--a:linear-gradient(180deg,#4d7c5a,#9cc5a1)}.k3{--a:linear-gradient(180deg,#c2410c,#f4a261)}.k4{--a:linear-gradient(180deg,#155e75,#38bdf8)}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}</style>"
+			RETURN
+			IF (
+			    ISBLANK ( _fat ),
+			    _css & "<div class='w'><div class='c k1'><div class='t'>Sem dados para o filtro</div></div></div>",
+			    _css & "<div class='w'>"
+			        & "<div class='c k1'><div class='t'>Faturamento</div><div class='v'>" & _fFat & "</div><div class='f'>" & _bFat & "</div></div>"
+			        & "<div class='c k2'><div class='t'>Lucro</div><div class='v'>" & _fLuc & "</div><div class='f'>" & _bLuc & "<span class='mg'>Margem <b>" & FORMAT ( _mg, "0.0%" ) & "</b></span></div></div>"
+			        & "<div class='c k3'><div class='t'>Vendas</div><div class='v'>" & _fQtd & "</div><div class='f'>" & _bQtd & "</div></div>"
+			        & "<div class='c k4'><div class='t'>Ticket Médio</div><div class='v'>" & _fTkt & "</div><div class='f'>" & _bTkt & "</div></div>"
+			        & "</div>"
+			)
+		displayFolder: 4. Visuais HTML
+		lineageTag: 5811948d-db70-49a2-bf6b-d5558e035088
+
+	/// Mapa por UF, regiões e ranking de lojas em uma coluna para o layout móvel (HTML Content).
+	measure 'HTML Regiões Mobile' =
+			VAR _umAno = HASONEVALUE ( dCalendario[Ano] )
+			VAR _grid = DATATABLE ( "UF", STRING, "C", INTEGER, "R", INTEGER, { { "RR", 2, 0 }, { "AP", 3, 0 }, { "AM", 1, 1 }, { "PA", 2, 1 }, { "MA", 3, 1 }, { "CE", 4, 1 }, { "RN", 5, 1 }, { "AC", 0, 2 }, { "RO", 1, 2 }, { "TO", 2, 2 }, { "PI", 3, 2 }, { "PE", 4, 2 }, { "PB", 5, 2 }, { "MT", 1, 3 }, { "GO", 2, 3 }, { "BA", 3, 3 }, { "SE", 4, 3 }, { "AL", 5, 3 }, { "MS", 1, 4 }, { "DF", 2, 4 }, { "MG", 3, 4 }, { "ES", 4, 4 }, { "SP", 2, 5 }, { "RJ", 3, 5 }, { "PR", 2, 6 }, { "RS", 1, 7 }, { "SC", 2, 7 } } )
+			VAR _uf = ADDCOLUMNS ( _grid, "P", CALCULATE ( [% Meta], KEEPFILTERS ( TREATAS ( { [UF] }, dLojas[UF] ) ) ) )
+			VAR _tiles = CONCATENATEX ( _uf,
+			    VAR _x = [C] * 46
+			    VAR _y = [R] * 46
+			    VAR _p = [P]
+			    VAR _cls = IF ( ISBLANK ( _p ), "z", IF ( _p >= 1.03, "t2", IF ( _p >= 1, "t1", IF ( _p >= 0.95, "c1", "c2" ) ) ) )
+			    RETURN "<g class='tl " & _cls & "' style='animation-delay:" & ( [R] * 60 + [C] * 30 ) & "ms'><rect x='" & _x & "' y='" & _y & "' width='40' height='40' rx='10'/>"
+			        & IF ( ISBLANK ( _p ),
+			            "<text class='u' x='" & ( _x + 20 ) & "' y='" & ( _y + 24 ) & "'>" & [UF] & "</text>",
+			            "<text class='u' x='" & ( _x + 20 ) & "' y='" & ( _y + 19 ) & "'>" & [UF] & "</text><text class='pv' x='" & ( _x + 20 ) & "' y='" & ( _y + 31 ) & "'>" & FORMAT ( _p, "0%" ) & "</text>" )
+			        & "</g>", "" )
+			VAR _r = FILTER ( ADDCOLUMNS ( VALUES ( dLojas[Região] ), "F", [Faturamento], "P", [% Meta] ), NOT ISBLANK ( [F] ) )
+			VAR _rMax = MAXX ( _r, [F] )
+			VAR _regs = CONCATENATEX ( _r,
+			    VAR _f = [F]
+			    VAR _p = [P]
+			    RETURN "<div class='rr'><div class='rt'><span class='rn'>" & dLojas[Região] & "</span><span class='rp " & IF ( _p >= 1, "y", "n" ) & "'>" & FORMAT ( _p, "0.0%" ) & "</span></div><div class='rb'><i style='width:" & MAX ( INT ( DIVIDE ( _f, _rMax ) * 100 ), 2 ) & "%'></i></div><div class='rv'>R$ " & IF ( _f >= 1000000, FORMAT ( _f / 1000000, "#,0.0" ) & " mi", FORMAT ( _f / 1000, "#,0.0" ) & " mil" ) & "</div></div>",
+			    "", [F], DESC )
+			VAR _l = FILTER ( ADDCOLUMNS ( SUMMARIZE ( dLojas, dLojas[Loja], dLojas[UF] ), "P", [% Meta], "V", [Var % Faturamento] ), NOT ISBLANK ( [P] ) )
+			VAR _lojas = CONCATENATEX ( _l,
+			    VAR _p = [P]
+			    VAR _v = [V]
+			    VAR _rk = COUNTROWS ( FILTER ( _l, [P] > _p ) ) + 1
+			    VAR _c = IF ( _p >= 1, "y", "n" )
+			    RETURN "<div class='lr'><span class='lk'>" & _rk & "</span><span class='ln'>" & SUBSTITUTE ( dLojas[Loja], "'", "" ) & "<em>" & dLojas[UF] & "</em></span><span class='lb'><i class='" & _c & "' style='width:" & MAX ( INT ( ( MIN ( MAX ( _p, 0.8 ), 1.1 ) - 0.8 ) / 0.3 * 100 ), 3 ) & "%'></i></span><span class='lp " & _c & "'>" & FORMAT ( _p, "0.0%" )
+			        & IF ( _umAno && NOT ISBLANK ( _v ), IF ( _v >= 0, "<small class='up'>▲" & FORMAT ( _v, "0%" ) & "</small>", "<small class='dn'>▼" & FORMAT ( -_v, "0%" ) & "</small>" ) )
+			        & "</span></div>",
+			    "", [P], DESC )
+			VAR _fat = [Faturamento]
+			VAR _css = "<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:100%;height:100%;overflow:hidden;background:transparent;font-family:'Segoe UI',Arial,sans-serif;color:#0f3d47}.w{width:calc(100vw - 6px);height:calc(100vh - 12px);margin:3px 3px 9px;padding:14px 4vw;display:flex;flex-direction:column;gap:10px;border-radius:18px;overflow:hidden;position:relative;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.95);box-shadow:0 5px 12px rgba(15,61,71,.09),inset 0 1px 0 rgba(255,255,255,.9);animation:up .8s cubic-bezier(.2,.8,.2,1) both}.t{font-size:clamp(10px,3.6vw,14px);letter-spacing:.1em;text-transform:uppercase;color:#5f7178;font-weight:700;white-space:nowrap}.st{font-size:clamp(8px,2.8vw,11px);letter-spacing:.1em;text-transform:uppercase;color:#6b7b80;font-weight:600;white-space:nowrap;margin-bottom:4px}.top{height:40%;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:4vw}.col{min-height:0;display:flex;flex-direction:column}.map{flex:1;min-height:0;width:100%;display:block}.tl{animation:pop .5s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:center}.tl rect{stroke:rgba(255,255,255,.95);stroke-width:1}.z rect{fill:rgba(15,61,71,.06)}.z text{fill:#a9b6ba}.c2 rect{fill:#f97366}.c1 rect{fill:#fdba74}.t1 rect{fill:#7dd3c0}.t2 rect{fill:#0f766e}.u{font-size:12px;font-weight:800;text-anchor:middle;fill:#0f3d47}.pv{font-size:10px;font-weight:700;text-anchor:middle;fill:#0f3d47}.c2 text,.t2 text{fill:#fff}.rr{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2px;border-bottom:1px solid rgba(15,61,71,.07)}.rr:last-child{border-bottom:0}.rt{display:flex;justify-content:space-between;align-items:baseline;gap:4px;white-space:nowrap}.rn{font-size:clamp(9px,3.3vw,13px);font-weight:700;overflow:hidden;text-overflow:ellipsis}.rp{font-size:clamp(9px,3.2vw,13px);font-weight:800}.rb{height:5px;border-radius:99px;background:rgba(15,61,71,.07);overflow:hidden}.rb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f766e,#2dd4bf);transform-origin:left;animation:gw 1s cubic-bezier(.2,.8,.2,1) .3s both}.rv{font-size:clamp(8px,2.7vw,11px);color:#6b7b80}.y{color:#15803d}.n{color:#c2410c}.bot{flex:1;min-height:0;display:flex;flex-direction:column}.lr{flex:1;min-height:0;display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,.7fr) 6.4em;align-items:center;gap:2.4vw;font-size:clamp(9px,3.3vw,13px);white-space:nowrap;border-bottom:1px solid rgba(15,61,71,.05)}.lr:last-child{border-bottom:0}.lk{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;background:rgba(15,61,71,.07);color:#5f7178}.ln{overflow:hidden;text-overflow:ellipsis;font-weight:600}.ln em{font-style:normal;font-weight:600;color:#8a9a9f;font-size:.8em;margin-left:4px}.lb{position:relative;height:6px;border-radius:99px;background:rgba(15,61,71,.07)}.lb:after{content:'';position:absolute;left:67%;top:-3px;bottom:-3px;border-left:1px dashed rgba(15,61,71,.45)}.lb i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:gw 1s cubic-bezier(.2,.8,.2,1) .4s both}.lb i.y{background:linear-gradient(90deg,#0f766e,#2dd4bf)}.lb i.n{background:linear-gradient(90deg,#fdba74,#f97366)}.lp{font-weight:800;text-align:right}.lp small{font-size:.75em;font-weight:700;margin-left:4px}.up{color:#15803d}.dn{color:#b91c1c}@keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes gw{from{transform:scaleX(0)}}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}</style>"
+			RETURN
+			IF (
+			    ISBLANK ( _fat ),
+			    _css & "<div class='w'><div class='t'>Desempenho por região</div><div class='st'>Sem dados para o filtro</div></div>",
+			    _css & "<div class='w'><div class='t'>Desempenho por região</div>"
+			        & "<div class='top'><div class='col'><div class='st'>% da meta por UF</div><svg class='map' viewBox='0 0 270 362' preserveAspectRatio='xMidYMid meet'>" & _tiles & "</svg></div>"
+			        & "<div class='col'><div class='st'>Regiões</div>" & _regs & "</div></div>"
+			        & "<div class='bot'><div class='st'>Ranking de lojas · % da meta</div>" & _lojas & "</div>"
+			        & "</div>"
+			)
+		displayFolder: 4. Visuais HTML
+		lineageTag: 49f2b30b-8fdf-4e4b-9820-44968ffde727
+
+	column Coluna
+		isHidden
+		isNameInferred
+		sourceColumn: [Coluna]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW("Coluna", BLANK())
+

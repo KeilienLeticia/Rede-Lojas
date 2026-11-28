@@ -1,0 +1,35 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Tabelas
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Tabelas\Fato
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Tabelas\Dimensão
+
+	annotation PBI_QueryGroupOrder = 1
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["dLojas","dProdutos","fMetas","fVendas","dincio","dfinal","dCalendario"]
+
+ref table dLojas
+ref table dProdutos
+ref table fMetas
+ref table fVendas
+ref table dCalendario
+ref table _Medidas
+
+ref cultureInfo pt-BR
+

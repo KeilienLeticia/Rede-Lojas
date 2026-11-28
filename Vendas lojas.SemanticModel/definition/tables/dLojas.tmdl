@@ -1,0 +1,58 @@
+table dLojas
+	lineageTag: 1b71252b-8899-4f3a-b6e3-29ece1c6c4bd
+
+	column 'ID Loja'
+		dataType: string
+		lineageTag: 47753b63-228e-4857-ad86-a06a7d043556
+		summarizeBy: none
+		sourceColumn: ID Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Loja
+		dataType: string
+		lineageTag: a34a690f-6d12-4af5-9d7a-9454e22cbba7
+		summarizeBy: none
+		sourceColumn: Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cidade
+		dataType: string
+		lineageTag: af995dee-bb3d-42c7-a035-61d3c46a6de8
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		lineageTag: 650836fc-19b5-4517-b21e-56aba0b09cb9
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Região
+		dataType: string
+		lineageTag: b9730bf9-c6cb-43d1-b62c-1cc80b11de43
+		summarizeBy: none
+		sourceColumn: Região
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dLojas = m
+		mode: import
+		queryGroup: Tabelas\Dimensão
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\keilien.leticia\Desktop\Powerbi-Hashtag\Vendas\drive-download-20261127T114846Z-1-001\Base_Vendas_Rede_Lojas.xlsx"), null, true),
+				    dLojas_Sheet = Fonte{[Item="dLojas",Kind="Sheet"]}[Data],
+				    #"Tipo Alterado" = Table.TransformColumnTypes(dLojas_Sheet,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}, {"Column4", type text}, {"Column5", type text}}),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Tipo Alterado", [PromoteAllScalars=true]),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ID Loja", type text}, {"Loja", type text}, {"Cidade", type text}, {"UF", type text}, {"Região", type text}})
+				in
+				    #"Tipo Alterado1"
+
+	annotation PBI_ResultType = Exception
+

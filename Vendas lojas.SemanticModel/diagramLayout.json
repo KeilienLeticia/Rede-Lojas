@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 17
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 28.179415669886225,
+            "y": 0
+          },
+          "nodeIndex": "dLojas",
+          "nodeLineageTag": "1b71252b-8899-4f3a-b6e3-29ece1c6c4bd",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 398.57687716577971,
+            "y": 0
+          },
+          "nodeIndex": "dProdutos",
+          "nodeLineageTag": "d3f3c6e2-fb7e-4e8f-b1e3-945c423d3b8a",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 29,
+            "y": 537.08709676552576
+          },
+          "nodeIndex": "fMetas",
+          "nodeLineageTag": "3e47a134-e9ea-4e71-9869-e56efea92fb3",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 453.37645520037051,
+            "y": 467
+          },
+          "nodeIndex": "fVendas",
+          "nodeLineageTag": "45d40d03-ce98-4c7e-82cf-bb5311062f69",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 807.39746149589348,
+            "y": 0
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "cf541400-e5b9-44e4-83ae-04b17f782a21",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 7
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}
